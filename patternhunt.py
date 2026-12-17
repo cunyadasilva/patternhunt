@@ -88,6 +88,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--wordlist", type=Path, help="one word per line")
     parser.add_argument("--top", type=int, default=8, help="results per slot")
     parser.add_argument("--explain", action="store_true", help="show match counts")
+    parser.add_argument(
+        "--stats", action="store_true", help="show match counts and total candidates"
+    )
     parser.add_argument("--json", action="store_true", help="emit JSON")
     parser.add_argument("--selftest", action="store_true", help="run built-in tests")
     return parser
@@ -131,7 +134,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             "candidates": [asdict(item) for item in candidates[:args.top]],
         })
 
-    if args.json:
+    if args.stats:
+        for result in results:
+            print(f"{result['pattern']}: {result['match_count']}")
+        total_candidates = sum(result["match_count"] for result in results)
+        print(f"Total candidates: {total_candidates}")
+    elif args.json:
         print(json.dumps({"slots": results}, indent=2))
     else:
         for result in results:
@@ -171,6 +179,15 @@ def run_selftest() -> int:
             payload = json.loads(stream.getvalue())
             assert code == 0
             assert payload["slots"][0]["candidates"][0]["word"] == "PAIR"
+            stream = StringIO()
+            with redirect_stdout(stream):
+                code = main([
+                    "P??R P??R", "--words", "2", "--letters", "8", "--wordlist",
+                    str(wordlist), "--stats",
+                ])
+            assert code == 0 and stream.getvalue() == (
+                "P??R: 3\nP??R: 3\nTotal candidates: 6\n"
+            )
         print("Selftest passed.")
         return 0
     except (AssertionError, OSError, json.JSONDecodeError) as error:
