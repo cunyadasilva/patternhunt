@@ -9,6 +9,7 @@ slot, and can print either readable tables or JSON.
 ```sh
 python3 patternhunt.py "P??R" --words 1 --letters 4 --hint "pair of pears" --top 3
 python3 patternhunt.py "E?R? P?I?T?" --words 2 --letters 10 --hint "bird of prey" --explain
+python3 patternhunt.py "P??R" --words 1 --letters 4 --stats
 python3 patternhunt.py "P??R" --words 1 --letters 4 --hint "pair" --json
 ```
 
